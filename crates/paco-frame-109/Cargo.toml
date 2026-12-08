@@ -1,0 +1,7 @@
+[package]
+name = "paco-frame-109"
+version = "1.13.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Bit-exact 109-byte (872-bit) PACO LS-01 frame codec and Bit 871 guard"
+publish = false

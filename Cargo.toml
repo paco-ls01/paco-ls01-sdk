@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/paco-frame-109",
+    "crates/paco-flight-recorder",
+    "crates/paco-authority-fsm",
+    "crates/paco-zerocopy-sched",
+    "crates/paco-tamper-physics",
+    "crates/paco-pqc-ledger",
+    "crates/paco-tee-adapter",
+    "crates/paco-nexus",
+    "crates/paco-lattice",
+    "examples/plant-bsp",
+]

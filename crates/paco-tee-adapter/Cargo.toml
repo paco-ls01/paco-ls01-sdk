@@ -1,0 +1,22 @@
+[package]
+name = "paco-tee-adapter"
+version = "1.13.0"
+edition = "2021"
+license = "BSL-1.1"
+description = "Zero-copy TEE capability adapter (seL4/RISC-V, QEMU, Intel TDX, AMD SEV-SNP)"
+publish = false
+
+[features]
+default = ["qemu-witness"]
+sel4-riscv = []
+qemu-witness = []
+intel-tdx = []
+amd-sev-snp = []
+# Lets AttestedMount accept a witness that says the PUF was not measured.
+# Off in a hardware build, so an unmeasured quote cannot attach.
+software-witness = []
+
+[dependencies]
+paco-frame-109 = { path = "../paco-frame-109" }
+sha2 = { version = "0.10", default-features = false }
+zeroize = { version = "1", default-features = false }

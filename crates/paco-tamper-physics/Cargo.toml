@@ -1,0 +1,7 @@
+[package]
+name = "paco-tamper-physics"
+version = "1.13.0"
+edition = "2021"
+license = "BSL-1.1"
+description = "Modelled photon entropy, chronometric anti-glitch, truth-mode tags"
+publish = false

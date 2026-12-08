@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PACO LS-01 — offline witness viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: dark; --bg:#0b0f14; --card:#121820; --line:#2a3544; --text:#e7eef6; --muted:#8b97a6; --ok:#3ecf8e; --bad:#f07178; --accent:#7cc4ff; }
+  body { margin:0; font: 15px/1.5 "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0; }
+  p, li { color: var(--muted); }
+  .row { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .k { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .v { font-family: ui-monospace, monospace; color: var(--accent); font-size: 1.25rem; margin-top: 4px; }
+  input, button { min-height: 44px; }
+  button { background: var(--accent); color: #0b0f14; border: 0; border-radius: 8px; padding: 0 14px; font: inherit; }
+  pre { white-space: pre-wrap; word-break: break-all; font-size: 12px; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <p class="k">Offline viewer · no network</p>
+  <h1>PACO LS-01 witness</h1>
+  <p>This page recomputes the recorder budget in integer arithmetic and checks a report you already have. It does not fetch one.</p>
+  <div class="row" id="stats"></div>
+  <div class="card">
+    <p>The corrected headroom is 33,248 bytes. A draft figure of 46,272 forgot 407 Merkle roots (13,024 bytes).</p>
+    <input id="file" type="file" accept="application/json,.json">
+    <p id="verdict"></p>
+    <pre id="dump"></pre>
+  </div>
+</main>
+<script>
+const FRAME = 109, EPOCH = 1024, ROOT = 32, SIG = 17088, MAX = 50 * 1024 * 1024;
+const SEALED = EPOCH * FRAME + ROOT + SIG;
+const EPOCHS = Math.floor(MAX / SEALED);
+const USED = EPOCHS * SEALED;
+const HEAD = MAX - USED;
+const RAW = Math.floor(MAX / FRAME);
+const REM = MAX % FRAME;
+const GOLDEN = "b48659d21d1427001895e08df65ac8d670d0ed89488da0febb08fa1c1b7543dd";
+if (SEALED !== 128736 || EPOCHS !== 407 || USED !== 52395552 || HEAD !== 33248 || RAW !== 480998 || REM !== 18) {
+  throw new Error("capacity proof failed inside the viewer");
+}
+const stats = document.getElementById("stats");
+for (const [k, v, s] of [
+  ["Frame", "109 B", "872 bits, bit 871 is the last one"],
+  ["Sealed epoch", SEALED.toLocaleString() + " B", "frames + root + SLH-DSA"],
+  ["Fits", EPOCHS + " epochs", USED.toLocaleString() + " B used"],
+  ["Headroom", HEAD.toLocaleString() + " B", RAW.toLocaleString() + " raw frames, rem " + REM],
+]) {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.innerHTML = '<div class="k"></div><div class="v"></div><p></p>';
+  el.querySelector(".k").textContent = k;
+  el.querySelector(".v").textContent = v;
+  el.querySelector("p").textContent = s;
+  stats.appendChild(el);
+}
+document.getElementById("file").addEventListener("change", async (event) => {
+  const file = event.target.files && event.target.files[0];
+  const verdict = document.getElementById("verdict");
+  const dump = document.getElementById("dump");
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); }
+  catch { verdict.className = "bad"; verdict.textContent = "Not JSON."; return; }
+  const notes = [];
+  if (data.schema !== "aroe.ls01.report.v10-pqc") notes.push("Unexpected schema");
+  if (data.dataMovement !== 0) notes.push("dataMovement is not 0");
+  if (data.merkleRootSha256 === GOLDEN) notes.push("Merkle root is the canonical surgical epoch");
+  else if (typeof data.merkleRootSha256 === "string" && /^[0-9a-f]{64}$/.test(data.merkleRootSha256)) notes.push("Merkle root is present and 32 bytes; it is not the canonical epoch");
+  else notes.push("Merkle root missing");
+  const sig = data.slhDsa && data.slhDsa.signatureBytes;
+  if (sig != null && sig !== SIG) notes.push("SLH-DSA width is not 17088");
+  if (data.slhDsa && data.slhDsa.verified === true && sig === SIG) notes.push("File attests a verified 17088-byte SLH-DSA signature");
+  const bad = notes.some((n) => n.startsWith("data") || n.startsWith("Unexpected") || n.startsWith("Merkle root missing") || n.startsWith("SLH"));
+  verdict.className = bad ? "bad" : "ok";
+  verdict.textContent = bad ? "Rejected" : "Structural checks passed";
+  dump.textContent = notes.concat([
+    "product " + (data.product || "") + " " + (data.designation || "") + " " + (data.version || ""),
+    "tripwire " + data.tripwireBit871Count,
+    "frames " + data.epochFrames,
+  ]).join("\n");
+});
+</script>
+</body>
+</html>

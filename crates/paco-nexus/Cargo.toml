@@ -1,0 +1,12 @@
+[package]
+name = "paco-nexus"
+version = "1.13.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "Optional epoch wrap budget and external content anchor. The 109-byte frame is unchanged."
+
+[dependencies]
+paco-flight-recorder = { path = "../paco-flight-recorder" }
+paco-frame-109 = { path = "../paco-frame-109" }
+sha2 = { version = "0.10", default-features = false }

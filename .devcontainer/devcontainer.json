@@ -1,0 +1,23 @@
+{
+  "name": "PACO LS-01",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "tamasfe.even-better-toml",
+        "skellock.just"
+      ],
+      "settings": {
+        "files.eol": "\n",
+        "rust-analyzer.cargo.allTargets": false,
+        "rust-analyzer.check.command": "clippy"
+      }
+    }
+  },
+  "postCreateCommand": "chmod +x scripts/*.sh qemu-harness/*.sh && rustup show && ./scripts/audit.sh",
+  "remoteUser": "root"
+}

@@ -1,0 +1,7 @@
+[package]
+name = "paco-zerocopy-sched"
+version = "1.13.0"
+edition = "2021"
+license = "BSL-1.1"
+description = "Copper versus guided-photonic scheduler. Radio is not a medium."
+publish = false

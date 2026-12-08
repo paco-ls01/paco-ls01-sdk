@@ -1,0 +1,7 @@
+[package]
+name = "paco-authority-fsm"
+version = "1.13.0"
+edition = "2021"
+license = "BSL-1.1"
+description = "Decoupled Compute/Authority 4-state gate with terminal HITL revoke"
+publish = false

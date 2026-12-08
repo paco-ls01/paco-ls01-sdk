@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- seL4 Microkit 3-protection-domain map. Radio MMIO is not described, so it cannot be mapped. -->
+<system>
+    <memory_region name="staged_intent_shm" size="0x10000" page_size="0x1000" />
+    <memory_region name="interp_telemetry_shm" size="0x10000" page_size="0x1000" />
+    <memory_region name="flight_recorder_ring" size="0x3200000" page_size="0x200000" />
+
+    <protection_domain name="pd1_untrusted_compute" priority="100">
+        <program_image path="pd1_compute.elf" />
+        <map mr="staged_intent_shm" vaddr="0x4000000" perms="rw" cached="true" />
+        <map mr="interp_telemetry_shm" vaddr="0x4010000" perms="rw" cached="true" />
+    </protection_domain>
+
+    <protection_domain name="pd2_interpretability_gate" priority="200">
+        <program_image path="pd2_gate.elf" />
+        <map mr="staged_intent_shm" vaddr="0x4000000" perms="r" cached="true" />
+        <map mr="interp_telemetry_shm" vaddr="0x4010000" perms="r" cached="true" />
+    </protection_domain>
+
+    <protection_domain name="pd3_authority_vault" priority="254">
+        <program_image path="pd3_vault.elf" />
+        <map mr="staged_intent_shm" vaddr="0x4000000" perms="r" cached="true" />
+        <map mr="flight_recorder_ring" vaddr="0x5000000" perms="rw" cached="true" />
+    </protection_domain>
+
+    <channel>
+        <end pd="pd1_untrusted_compute" id="1" />
+        <end pd="pd2_interpretability_gate" id="1" />
+    </channel>
+    <channel>
+        <end pd="pd2_interpretability_gate" id="2" />
+        <end pd="pd3_authority_vault" id="2" />
+    </channel>
+</system>

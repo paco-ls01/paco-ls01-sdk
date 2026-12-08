@@ -1,0 +1,12 @@
+[package]
+name = "paco-lattice"
+version = "1.13.0"
+edition = "2021"
+license = "BSL-1.1"
+publish = false
+description = "2-of-3 status vote and cross-seal sizes. The 109-byte frame is not modified."
+
+[dependencies]
+paco-frame-109 = { path = "../paco-frame-109" }
+paco-nexus = { path = "../paco-nexus" }
+sha2 = { version = "0.10", default-features = false }

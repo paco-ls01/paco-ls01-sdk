@@ -1,0 +1,12 @@
+[package]
+name = "plant-bsp"
+version = "1.13.0"
+edition = "2021"
+license = "BSL-1.1"
+publish = false
+description = "Plant board-support template. No register map and no boot image."
+
+[dependencies]
+paco-frame-109 = { path = "../../crates/paco-frame-109" }
+paco-flight-recorder = { path = "../../crates/paco-flight-recorder" }
+paco-tee-adapter = { path = "../../crates/paco-tee-adapter" }
